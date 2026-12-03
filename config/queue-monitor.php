@@ -26,6 +26,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Batches
+    |--------------------------------------------------------------------------
+    |
+    | Laravel never empties job_batches. Finished and cancelled batches are
+    | pruned daily after as many days as the history keeps, so a batch and
+    | the runs that tell who started it go away together. Unfinished batches
+    | are left alone. Set QUEUE_MONITOR_PRUNE_BATCHES=false to keep them.
+    |
+    */
+
+    'batches' => [
+        'prune' => env('QUEUE_MONITOR_PRUNE_BATCHES', true),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Who started the job
     |--------------------------------------------------------------------------
     |

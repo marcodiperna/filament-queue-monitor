@@ -10,12 +10,13 @@ on by default, in a table of its own; operator tracking is opt-in.
 
 | Page | Shows | Actions |
 |---|---|---|
-| **Queue** | waiting, running and scheduled jobs, with attempts and times | delete a stuck job |
-| **Failed jobs** | job, queue, first line of the error; the full exception on click | retry (one, selected, all), delete, flush |
-| **Batches** | progress, total and failed jobs, state | — |
-| **History** | every run: outcome, duration, attempt, error | filters by state, job and day |
+| **Queue** | waiting, running and scheduled jobs, with attempts and times | search by job, delete one or selected |
+| **Failed jobs** | job, queue, first line of the error; the full exception, connection and payload on click | search by job or error, retry (one, selected, all), delete, flush |
+| **Batches** | progress, total and failed jobs, state, who started it | search by name |
+| **History** | every run: outcome, duration, attempt, error | search by job, filters by state, job, operator and day, delete selected |
 
-The Queue and Failed jobs menu items show a counter when not empty. Queue and History have
+The Queue, Failed jobs and Batches menu items show a counter when not empty (for batches,
+the unfinished ones). Queue and History have
 stats on top: how many jobs are waiting and for how long the oldest has been; for the
 history, runs, failures, average duration and working time over the last 24 hours, with the
 trend of the last days (7, configurable).
@@ -67,6 +68,7 @@ QueueMonitorPlugin::make()->pages(['queued', 'failed', 'history'])
 | `formatOperatorUsing(Closure)` | `operator.name_attribute` (`name`) | receives the user model (`$user`) |
 | `hideQueueColumn()` | visible | for apps with a single queue |
 | `groupRecordActions(bool)` | `true` | row actions in Filament's three-dots menu; `false` shows them inline |
+| `bulkActions(bool)` | `true` | bulk actions (delete, retry selected) on every page; `false` removes them and the row checkboxes |
 | `modifyErrorModalUsing(Closure)` | — | reshapes the error modal; receives and returns the `Action` |
 | `resource(string $page, string $class)` | — | replaces a page (`queued`, `failed`, `batches`, `history`) with your own subclass |
 
@@ -79,6 +81,7 @@ the worker too, where Filament panels are not loaded:
 QUEUE_MONITOR_HISTORY=true          # default; one row per run, History page
 QUEUE_MONITOR_KEEP_DAYS=7           # daily cleanup of older rows
 QUEUE_MONITOR_STATS_DAYS=7          # days in the stats trend
+QUEUE_MONITOR_PRUNE_BATCHES=true    # default; finished batches pruned with the history
 QUEUE_MONITOR_TRACK_OPERATOR=true   # who started the job
 ```
 
@@ -88,11 +91,16 @@ through your usual `php artisan migrate` and prunes it daily (`model:prune` in t
 scheduler), never below the stats period. `QUEUE_MONITOR_HISTORY=false` turns it off, along
 with its table and page.
 
+**Batches.** Laravel never empties `job_batches`. The package schedules
+`queue:prune-batches` daily for finished and cancelled batches, after as many days as the
+history keeps, so a batch and the runs that tell who started it go away together; unfinished
+batches are left alone. `QUEUE_MONITOR_PRUNE_BATCHES=false` keeps them.
+
 **Operator.** The logged-in user's id goes into the payload at dispatch time, while the
 session still exists. Jobs queued by a running job inherit their parent's operator, so a
 whole chain stays attributed to whoever pressed the button. It shows on Queue, Failed jobs
 and History; on Batches when the history is enabled. Jobs started without a user (scheduler,
-commands) read as *System*.
+commands) read as *System*; a batch whose runs are no longer in the history shows a dash.
 
 The name comes from the `name` attribute, which Laravel always has. If your users also have a
 surname, `operator.name_attribute` in the configuration names the column or accessor to show

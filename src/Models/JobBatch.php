@@ -73,8 +73,30 @@ class JobBatch extends Model
      */
     protected function operatorId(): Attribute
     {
-        return Attribute::get(fn (): ?int => config('queue-monitor.history.enabled')
-            ? JobRun::query()->where('batch_id', $this->getKey())->whereNotNull('operator_id')->orderBy('id')->value('operator_id')
-            : null);
+        return Attribute::get(fn (): ?int => $this->firstRun?->operator_id);
+    }
+
+    /**
+     * Whether the history still knows the batch. Once its runs are pruned the
+     * operator is unknown, which is not the same as started by the system.
+     */
+    protected function hasHistory(): Attribute
+    {
+        return Attribute::get(fn (): bool => $this->firstRun !== null);
+    }
+
+    /**
+     * Its first run, preferring one with an operator. One query per batch,
+     * shared by the attributes above.
+     */
+    protected function firstRun(): Attribute
+    {
+        return Attribute::get(fn (): ?JobRun => config('queue-monitor.history.enabled')
+            ? JobRun::query()
+                ->where('batch_id', $this->getKey())
+                ->orderByRaw('operator_id is null')
+                ->orderBy('id')
+                ->first(['id', 'operator_id'])
+            : null)->shouldCache();
     }
 }

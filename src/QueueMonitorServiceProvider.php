@@ -51,5 +51,13 @@ class QueueMonitorServiceProvider extends ServiceProvider
                 $schedule->command('model:prune', ['--model' => [JobRun::class]])->daily();
             });
         }
+
+        if (config('queue-monitor.batches.prune')) {
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+                $hours = JobRun::keepDays() * 24;
+
+                $schedule->command('queue:prune-batches', ['--hours' => $hours, '--cancelled' => $hours])->daily();
+            });
+        }
     }
 }

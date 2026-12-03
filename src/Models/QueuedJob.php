@@ -54,6 +54,12 @@ class QueuedJob extends Model
         return Attribute::get(fn (): Carbon => static::time($this->created_at));
     }
 
+    /** When the worker picked the job up; null while it waits. */
+    protected function runningSince(): Attribute
+    {
+        return Attribute::get(fn (): ?Carbon => $this->reserved_at !== null ? static::time($this->reserved_at) : null);
+    }
+
     protected function availableFrom(): Attribute
     {
         return Attribute::get(fn (): Carbon => static::time($this->available_at));

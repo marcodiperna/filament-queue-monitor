@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MarcoDiPerna\FilamentQueueMonitor\Resources\QueuedJobs;
 
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -56,7 +57,7 @@ class QueuedJobResource extends Resource
             ->defaultSort('id')
             ->poll('10s')
             ->columns([
-                Columns::jobName(),
+                Columns::jobName(searchIn: 'payload'),
                 Columns::queue(),
                 TextColumn::make('state')
                     ->label(static::label('columns.state'))
@@ -67,13 +68,23 @@ class QueuedJobResource extends Resource
                         QueuedJob::STATE_SCHEDULED => 'gray',
                         default => 'warning',
                     }),
-                TextColumn::make('attempts')->label(static::label('columns.attempts'))->numeric(),
-                TextColumn::make('queued_at')->label(static::label('columns.queued_at'))->dateTime('d/m/Y H:i:s'),
-                TextColumn::make('available_from')->label(static::label('columns.available_from'))->dateTime('d/m/Y H:i:s'),
+                TextColumn::make('attempts')->label(static::label('columns.attempts'))->numeric()->sortable(),
+                TextColumn::make('queued_at')->label(static::label('columns.queued_at'))->dateTime('d/m/Y H:i:s')->sortable(['created_at']),
+                TextColumn::make('available_from')->label(static::label('columns.available_from'))->dateTime('d/m/Y H:i:s')->sortable(['available_at']),
+                TextColumn::make('running_since')
+                    ->label(static::label('columns.reserved_at'))
+                    ->dateTime('d/m/Y H:i:s')
+                    ->placeholder('—')
+                    ->sortable(['reserved_at'])
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Columns::operator(),
             ])
             ->recordActions(QueueMonitorPlugin::get()->recordActions([
                 DeleteAction::make()
+                    ->modalDescription(static::label('queued.delete_description')),
+            ]))
+            ->toolbarActions(QueueMonitorPlugin::get()->toolbarBulkActions([
+                DeleteBulkAction::make()
                     ->modalDescription(static::label('queued.delete_description')),
             ]))
             ->emptyStateHeading(static::label('queued.empty'))

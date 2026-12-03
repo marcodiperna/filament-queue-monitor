@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MarcoDiPerna\FilamentQueueMonitor\Resources\JobRuns;
 
+use Filament\Actions\DeleteBulkAction;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -17,6 +18,7 @@ use MarcoDiPerna\FilamentQueueMonitor\Resources\Concerns\BelongsToQueueMonitor;
 use MarcoDiPerna\FilamentQueueMonitor\Resources\JobRuns\Pages\ListJobRuns;
 use MarcoDiPerna\FilamentQueueMonitor\Support\Columns;
 use MarcoDiPerna\FilamentQueueMonitor\Support\Duration;
+use MarcoDiPerna\FilamentQueueMonitor\Support\Operator;
 use MarcoDiPerna\FilamentQueueMonitor\Widgets\HistoryOverview;
 
 /**
@@ -86,10 +88,21 @@ class JobRunResource extends Resource
                     ->options(fn (): array => JobRun::query()->distinct()->orderBy('name')->pluck('name', 'name')
                         ->map(fn (string $name): string => QueueMonitorPlugin::get()->formatJobName($name))
                         ->all()),
+                SelectFilter::make('operator_id')
+                    ->label(static::label('columns.operator'))
+                    ->searchable()
+                    ->options(fn (): array => JobRun::query()->whereNotNull('operator_id')->distinct()->pluck('operator_id')
+                        ->mapWithKeys(fn (int $id): array => [$id => Operator::name($id) ?? '#'.$id])
+                        ->sort()
+                        ->all())
+                    ->visible(fn (): bool => Operator::enabled()),
                 Filter::make('today')
                     ->label(static::label('filters.today'))
                     ->query(fn (Builder $query): Builder => $query->where('started_at', '>=', now()->startOfDay())),
             ])
+            ->toolbarActions(QueueMonitorPlugin::get()->toolbarBulkActions([
+                DeleteBulkAction::make(),
+            ]))
             ->emptyStateHeading(static::label('history.empty'))
             ->emptyStateIcon(Heroicon::OutlinedClock);
     }

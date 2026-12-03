@@ -10,12 +10,13 @@ esecuzioni, attivo di default, in una tabella sua; l'operatore si attiva solo se
 
 | Pagina | Cosa mostra | Azioni |
 |---|---|---|
-| **Code** | job in attesa, in esecuzione e programmati, con tentativi e orari | elimina un job bloccato |
-| **Job falliti** | job, coda, prima riga dell'errore; l'eccezione completa nel dettaglio | riprova (singolo, selezionati, tutti), elimina, svuota |
-| **Batch** | avanzamento, job totali e falliti, stato | — |
-| **Storico** | ogni esecuzione: esito, durata, tentativo, errore | filtri per stato, job e giorno |
+| **Job in coda** | job in attesa, in esecuzione e programmati, con tentativi e orari | ricerca per job, elimina uno o i selezionati |
+| **Job falliti** | job, coda, prima riga dell'errore; nel dettaglio eccezione completa, connessione e payload | ricerca per job o errore, riprova (singolo, selezionati, tutti), elimina, svuota |
+| **Batch** | avanzamento, job totali e falliti, stato, chi l'ha avviato | ricerca per nome |
+| **Storico** | ogni esecuzione: esito, durata, tentativo, errore | ricerca per job, filtri per stato, job, operatore e giorno, elimina i selezionati |
 
-Le voci di menu di Code e Job falliti mostrano un contatore quando non sono vuote. Code e
+Le voci di menu di Job in coda, Job falliti e Batch mostrano un contatore quando non sono
+vuote (per i batch, quelli non conclusi). Job in coda e
 Storico hanno in testa le statistiche: quanti job aspettano e da quanto il più vecchio; per
 lo storico esecuzioni, falliti, durata media e tempo di lavoro delle ultime 24 ore, con
 l'andamento degli ultimi giorni (7, configurabili).
@@ -67,6 +68,7 @@ QueueMonitorPlugin::make()->pages(['queued', 'failed', 'history'])
 | `formatOperatorUsing(Closure)` | attributo `operator.name_attribute` (`name`) | riceve il modello utente (`$user`) |
 | `hideQueueColumn()` | visibile | per chi usa una coda sola |
 | `groupRecordActions(bool)` | `true` | azioni di riga nel menu a tre puntini di Filament; `false` le mostra affiancate |
+| `bulkActions(bool)` | `true` | azioni multiple (elimina, riprova selezionati) su tutte le pagine; `false` le toglie, insieme alle caselle di selezione |
 | `modifyErrorModalUsing(Closure)` | — | ritocca la modale dell'errore; riceve e restituisce l'`Action` |
 | `resource(string $page, string $class)` | — | sostituisce una pagina (`queued`, `failed`, `batches`, `history`) con una sottoclasse dell'app |
 
@@ -79,6 +81,7 @@ anche nel worker, dove i pannelli Filament non si caricano:
 QUEUE_MONITOR_HISTORY=true          # default; una riga per ogni esecuzione, pagina Storico
 QUEUE_MONITOR_KEEP_DAYS=7           # pulizia giornaliera delle righe più vecchie
 QUEUE_MONITOR_STATS_DAYS=7          # giorni dell'andamento nelle statistiche
+QUEUE_MONITOR_PRUNE_BATCHES=true    # default; i batch conclusi si puliscono con lo storico
 QUEUE_MONITOR_TRACK_OPERATOR=true   # chi ha avviato il job
 ```
 
@@ -88,11 +91,17 @@ stanotte è girato. Il pacchetto crea la tabella `queue_monitor_runs` con il nor
 scendere sotto i giorni delle statistiche. `QUEUE_MONITOR_HISTORY=false` lo spegne, insieme
 alla sua tabella e alla sua pagina.
 
+**Batch.** Laravel non svuota mai `job_batches`. Il pacchetto schedula ogni giorno
+`queue:prune-batches` per i batch conclusi e annullati, dopo tanti giorni quanti ne tiene lo
+storico: così un batch e le esecuzioni che dicono chi l'ha avviato se ne vanno insieme. I
+batch non conclusi restano. `QUEUE_MONITOR_PRUNE_BATCHES=false` li conserva.
+
 **Operatore.** L'id dell'utente collegato entra nel payload al momento del dispatch, quando la
 sessione c'è ancora. I job accodati da un job in esecuzione ereditano l'operatore del padre,
 così un'intera catena resta attribuita a chi ha premuto il bottone. Compare in Code, Job
 falliti e Storico; nei batch, se lo storico è attivo. I job partiti senza utente (scheduler,
-comandi) si leggono come *Sistema*.
+comandi) si leggono come *Sistema*; un batch le cui esecuzioni non sono più nello storico
+mostra un trattino.
 
 Il nome si legge dall'attributo `name`, che in Laravel c'è sempre. Se gli utenti hanno anche
 il cognome, `operator.name_attribute` nella configurazione indica la colonna o l'accessor da

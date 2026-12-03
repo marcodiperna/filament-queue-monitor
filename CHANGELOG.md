@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.4.0 — 2026-12-03
+
+- **Batches are pruned**: finished and cancelled batches leave `job_batches` daily, after as
+  many days as the history keeps (`QUEUE_MONITOR_PRUNE_BATCHES=false` to keep them).
+- A batch whose runs are no longer in the history shows a dash as operator instead of
+  *System*. Batches have a counter of unfinished ones, search by name, sortable columns and
+  a copyable id (hidden by default).
+- Queue: search by job, bulk delete, sortable columns, *Running since* column (hidden by
+  default). The Italian menu item is now *Job in coda*, no longer *Code*.
+- Failed jobs: search by job and error text; connection and payload in the detail; the
+  View and Delete modal titles show the readable job name, not the class.
+- History: search by job, filter by operator, bulk delete.
+- Plugin: `bulkActions(false)` removes the bulk actions from every page.
+
 ## v1.3.0 — 2026-11-16
 
 - The run history is now **on by default**: the next `php artisan migrate` creates the

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MarcoDiPerna\FilamentQueueMonitor\Support;
 
 use Filament\Tables\Columns\TextColumn;
+use Illuminate\Database\Eloquent\Builder;
 use MarcoDiPerna\FilamentQueueMonitor\QueueMonitorPlugin;
 
 /**
@@ -13,13 +14,20 @@ use MarcoDiPerna\FilamentQueueMonitor\QueueMonitorPlugin;
  */
 final class Columns
 {
-    public static function jobName(string $attribute = 'name'): TextColumn
+    /**
+     * The job's name, searchable. Where the name is not a column of its own
+     * (queue, failed jobs) the search looks into the payload, which holds it.
+     */
+    public static function jobName(string $attribute = 'name', ?string $searchIn = null): TextColumn
     {
+        $column = $searchIn ?? $attribute;
+
         return TextColumn::make($attribute)
             ->label(__('filament-queue-monitor::queue-monitor.columns.job'))
             ->weight('bold')
             ->formatStateUsing(fn (?string $state): string => QueueMonitorPlugin::get()->formatJobName($state))
-            ->tooltip(fn (?string $state): ?string => $state);
+            ->tooltip(fn (?string $state): ?string => $state)
+            ->searchable(query: fn (Builder $query, string $search): Builder => $query->where($column, 'like', '%'.$search.'%'));
     }
 
     public static function queue(): TextColumn

@@ -53,6 +53,10 @@ return [
         'failures' => 'Failed',
         'started_at' => 'Started',
         'ended_at' => 'Finished',
+        'reserved_at' => 'Running since',
+        'connection' => 'Connection',
+        'payload' => 'Payload',
+        'batch_id' => 'Batch ID',
     ],
     'states' => [
         'succeeded' => 'Succeeded',

@@ -8,6 +8,8 @@ use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Contracts\Plugin;
 use Filament\Panel;
 use Filament\Support\Concerns\EvaluatesClosures;
@@ -49,6 +51,8 @@ class QueueMonitorPlugin implements Plugin
     protected bool $showQueueColumn = true;
 
     protected bool $groupRecordActions = true;
+
+    protected bool $bulkActions = true;
 
     protected ?Closure $modifyErrorModalUsing = null;
 
@@ -276,6 +280,31 @@ class QueueMonitorPlugin implements Plugin
     public function recordActions(array $actions): array
     {
         return $this->groupRecordActions ? [ActionGroup::make($actions)] : $actions;
+    }
+
+    /**
+     * Bulk actions on every page (delete, retry selected); false removes
+     * them, and the row checkboxes with them.
+     */
+    public function bulkActions(bool $condition = true): static
+    {
+        $this->bulkActions = $condition;
+
+        return $this;
+    }
+
+    public function hasBulkActions(): bool
+    {
+        return $this->bulkActions;
+    }
+
+    /**
+     * @param  array<int, BulkAction|Action>  $actions
+     * @return array<int, BulkActionGroup>
+     */
+    public function toolbarBulkActions(array $actions): array
+    {
+        return $this->bulkActions ? [BulkActionGroup::make($actions)] : [];
     }
 
     /**

@@ -6,7 +6,6 @@ namespace MarcoDiPerna\FilamentQueueMonitor\Resources\FailedJobs;
 
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
@@ -64,6 +63,12 @@ class FailedJobResource extends Resource
         return 'danger';
     }
 
+    /** The readable name in the View and Delete modal titles, not the class. */
+    public static function getRecordTitle(?Model $record): string
+    {
+        return QueueMonitorPlugin::get()->formatJobName($record?->getAttribute('name'));
+    }
+
     public static function canEdit(Model $record): bool
     {
         return false;
@@ -88,10 +93,27 @@ class FailedJobResource extends Resource
                 ->formatStateUsing(fn (?string $state): string => QueueMonitorPlugin::get()->formatJobName($state))
                 ->helperText(fn (?string $state): ?string => $state),
             TextEntry::make('queue')->label(static::label('columns.queue')),
+            TextEntry::make('connection')->label(static::label('columns.connection')),
             TextEntry::make('failed_at')->label(static::label('columns.failed_at'))->dateTime('d/m/Y H:i:s'),
             TextEntry::make('uuid')->label(static::label('columns.uuid'))->copyable(),
             ErrorModal::entry(label: static::label('columns.error')),
+            TextEntry::make('payload')
+                ->label(static::label('columns.payload'))
+                ->columnSpanFull()
+                ->copyable()
+                ->copyableState(fn (?string $state): ?string => $state)
+                ->markdown()
+                ->formatStateUsing(fn (?string $state): string => "```json\n".str_replace('```', "'''", static::prettyPayload($state))."\n```"),
         ]);
+    }
+
+    public static function prettyPayload(?string $payload): string
+    {
+        $data = json_decode((string) $payload, true);
+
+        return is_array($data)
+            ? (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+            : (string) $payload;
     }
 
     public static function table(Table $table): Table
@@ -99,9 +121,9 @@ class FailedJobResource extends Resource
         return $table
             ->defaultSort('failed_at', 'desc')
             ->columns([
-                Columns::jobName(),
+                Columns::jobName(searchIn: 'payload'),
                 Columns::queue(),
-                Columns::error(),
+                Columns::error()->searchable(),
                 TextColumn::make('failed_at')->label(static::label('columns.failed_at'))->dateTime('d/m/Y H:i:s')->sortable(),
                 Columns::operator(),
             ])
@@ -117,21 +139,19 @@ class FailedJobResource extends Resource
                     }),
                 DeleteAction::make(),
             ]))
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    BulkAction::make('retrySelected')
-                        ->label(static::label('failed.retry_selected'))
-                        ->icon(Heroicon::OutlinedArrowPath)
-                        ->action(function (Collection $records): void {
-                            static::retry($records->pluck('uuid')->all());
-                            Notification::make()
-                                ->success()
-                                ->title(trans_choice('filament-queue-monitor::queue-monitor.failed.retried', $records->count(), ['count' => $records->count()]))
-                                ->send();
-                        }),
-                    DeleteBulkAction::make(),
-                ]),
-            ])
+            ->toolbarActions(QueueMonitorPlugin::get()->toolbarBulkActions([
+                BulkAction::make('retrySelected')
+                    ->label(static::label('failed.retry_selected'))
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->action(function (Collection $records): void {
+                        static::retry($records->pluck('uuid')->all());
+                        Notification::make()
+                            ->success()
+                            ->title(trans_choice('filament-queue-monitor::queue-monitor.failed.retried', $records->count(), ['count' => $records->count()]))
+                            ->send();
+                    }),
+                DeleteBulkAction::make(),
+            ]))
             ->emptyStateHeading(static::label('failed.empty'))
             ->emptyStateIcon(Heroicon::OutlinedCheckCircle);
     }

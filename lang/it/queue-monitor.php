@@ -2,7 +2,7 @@
 
 return [
     'queued' => [
-        'navigation' => 'Code',
+        'navigation' => 'Job in coda',
         'model' => 'Job in coda',
         'plural' => 'Job in coda',
         'empty' => 'Coda vuota',
@@ -53,6 +53,10 @@ return [
         'failures' => 'Falliti',
         'started_at' => 'Avviato',
         'ended_at' => 'Concluso',
+        'reserved_at' => 'In esecuzione dal',
+        'connection' => 'Connessione',
+        'payload' => 'Payload',
+        'batch_id' => 'ID batch',
     ],
     'states' => [
         'succeeded' => 'Riuscito',
