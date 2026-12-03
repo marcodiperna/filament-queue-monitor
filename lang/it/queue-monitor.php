@@ -2,7 +2,7 @@
 
 return [
     'queued' => [
-        'navigation' => 'Job in coda',
+        'navigation' => 'Coda',
         'model' => 'Job in coda',
         'plural' => 'Job in coda',
         'empty' => 'Coda vuota',
@@ -10,7 +10,7 @@ return [
         'delete_description' => 'Il job esce dalla coda e non verrà eseguito.',
     ],
     'failed' => [
-        'navigation' => 'Job falliti',
+        'navigation' => 'Falliti',
         'model' => 'Job fallito',
         'plural' => 'Job falliti',
         'empty' => 'Nessun job fallito',

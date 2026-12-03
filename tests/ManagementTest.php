@@ -116,9 +116,9 @@ class ManagementTest extends TestCase
     }
 
     #[Test]
-    public function the_queue_item_has_its_own_name_in_italian(): void
+    public function the_menu_items_are_short_names_under_the_app_group(): void
     {
-        $this->assertSame('Job in coda', QueuedJobResource::getNavigationLabel());
+        $this->assertSame('Coda', QueuedJobResource::getNavigationLabel());
     }
 
     #[Test]

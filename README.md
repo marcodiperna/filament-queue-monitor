@@ -11,11 +11,11 @@ on by default, in a table of its own; operator tracking is opt-in.
 | Page | Shows | Actions |
 |---|---|---|
 | **Queue** | waiting, running and scheduled jobs, with attempts and times | search by job, delete one or selected |
-| **Failed jobs** | job, queue, first line of the error; the full exception, connection and payload on click | search by job or error, retry (one, selected, all), delete, flush |
+| **Failed** | job, queue, first line of the error; the full exception, connection and payload on click | search by job or error, retry (one, selected, all), delete, flush |
 | **Batches** | progress, total and failed jobs, state, who started it | search by name |
 | **History** | every run: outcome, duration, attempt, error | search by job, filters by state, job, operator and day, delete selected |
 
-The Queue, Failed jobs and Batches menu items show a counter when not empty (for batches,
+The Queue, Failed and Batches menu items show a counter when not empty (for batches,
 the unfinished ones). Queue and History have
 stats on top: how many jobs are waiting and for how long the oldest has been; for the
 history, runs, failures, average duration and working time over the last 24 hours, with the
@@ -98,7 +98,7 @@ batches are left alone. `QUEUE_MONITOR_PRUNE_BATCHES=false` keeps them.
 
 **Operator.** The logged-in user's id goes into the payload at dispatch time, while the
 session still exists. Jobs queued by a running job inherit their parent's operator, so a
-whole chain stays attributed to whoever pressed the button. It shows on Queue, Failed jobs
+whole chain stays attributed to whoever pressed the button. It shows on Queue, Failed
 and History; on Batches when the history is enabled. Jobs started without a user (scheduler,
 commands) read as *System*; a batch whose runs are no longer in the history shows a dash.
 

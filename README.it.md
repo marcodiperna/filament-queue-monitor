@@ -10,13 +10,13 @@ esecuzioni, attivo di default, in una tabella sua; l'operatore si attiva solo se
 
 | Pagina | Cosa mostra | Azioni |
 |---|---|---|
-| **Job in coda** | job in attesa, in esecuzione e programmati, con tentativi e orari | ricerca per job, elimina uno o i selezionati |
-| **Job falliti** | job, coda, prima riga dell'errore; nel dettaglio eccezione completa, connessione e payload | ricerca per job o errore, riprova (singolo, selezionati, tutti), elimina, svuota |
+| **Coda** | job in attesa, in esecuzione e programmati, con tentativi e orari | ricerca per job, elimina uno o i selezionati |
+| **Falliti** | job, coda, prima riga dell'errore; nel dettaglio eccezione completa, connessione e payload | ricerca per job o errore, riprova (singolo, selezionati, tutti), elimina, svuota |
 | **Batch** | avanzamento, job totali e falliti, stato, chi l'ha avviato | ricerca per nome |
 | **Storico** | ogni esecuzione: esito, durata, tentativo, errore | ricerca per job, filtri per stato, job, operatore e giorno, elimina i selezionati |
 
-Le voci di menu di Job in coda, Job falliti e Batch mostrano un contatore quando non sono
-vuote (per i batch, quelli non conclusi). Job in coda e
+Le voci di menu di Coda, Falliti e Batch mostrano un contatore quando non sono
+vuote (per i batch, quelli non conclusi). Coda e
 Storico hanno in testa le statistiche: quanti job aspettano e da quanto il più vecchio; per
 lo storico esecuzioni, falliti, durata media e tempo di lavoro delle ultime 24 ore, con
 l'andamento degli ultimi giorni (7, configurabili).
@@ -98,8 +98,8 @@ batch non conclusi restano. `QUEUE_MONITOR_PRUNE_BATCHES=false` li conserva.
 
 **Operatore.** L'id dell'utente collegato entra nel payload al momento del dispatch, quando la
 sessione c'è ancora. I job accodati da un job in esecuzione ereditano l'operatore del padre,
-così un'intera catena resta attribuita a chi ha premuto il bottone. Compare in Code, Job
-falliti e Storico; nei batch, se lo storico è attivo. I job partiti senza utente (scheduler,
+così un'intera catena resta attribuita a chi ha premuto il bottone. Compare in Coda,
+Falliti e Storico; nei batch, se lo storico è attivo. I job partiti senza utente (scheduler,
 comandi) si leggono come *Sistema*; un batch le cui esecuzioni non sono più nello storico
 mostra un trattino.
 

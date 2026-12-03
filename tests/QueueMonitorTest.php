@@ -73,7 +73,7 @@ class QueueMonitorTest extends TestCase
             FailedJobResource::getNavigationSort(),
             JobBatchResource::getNavigationSort(),
         ]);
-        $this->assertSame('Job falliti', FailedJobResource::getNavigationLabel());
+        $this->assertSame('Falliti', FailedJobResource::getNavigationLabel());
         $this->assertSame('queue-monitor', QueueMonitorPlugin::get()->getId());
     }
 

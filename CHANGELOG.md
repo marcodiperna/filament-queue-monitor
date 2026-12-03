@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.1 — 2026-12-03
+
+- Shorter menu items, meant to sit under a group named by the app (for example
+  *Elaborazioni*): Italian *Coda*, *Falliti*, *Batch*, *Storico*; English *Queue*,
+  *Failed*, *Batches*, *History*. Page titles keep the full names.
+
 ## v1.4.0 — 2026-12-03
 
 - **Batches are pruned**: finished and cancelled batches leave `job_batches` daily, after as

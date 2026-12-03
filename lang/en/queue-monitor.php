@@ -10,7 +10,7 @@ return [
         'delete_description' => 'The job leaves the queue and will not run.',
     ],
     'failed' => [
-        'navigation' => 'Failed jobs',
+        'navigation' => 'Failed',
         'model' => 'Failed job',
         'plural' => 'Failed jobs',
         'empty' => 'No failed jobs',
