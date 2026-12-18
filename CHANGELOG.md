@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.2 — 2026-12-18
+
+- **Run durations use the monotonic clock.** They were measured with `microtime()`, which
+  follows the system clock: when it stepped back during a job (an NTP sync, or WSL
+  realigning its clock) the duration came out negative, the history update failed on the
+  unsigned column and the job itself ended in an error.
+
 ## v1.4.1 — 2026-12-03
 
 - Shorter menu items, meant to sit under a group named by the app (for example

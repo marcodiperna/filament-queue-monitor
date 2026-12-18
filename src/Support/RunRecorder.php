@@ -22,9 +22,11 @@ use Throwable;
 final class RunRecorder
 {
     /**
-     * Runs opened by this worker: row id and start time, per job.
+     * Runs opened by this worker: row id and start time, per job. The start
+     * comes from the monotonic clock: microtime() follows the system clock,
+     * which can step back when it is synced and give a negative duration.
      *
-     * @var array<string, array{id: int, start: float}>
+     * @var array<string, array{id: int, start: int}>
      */
     private static array $open = [];
 
@@ -54,7 +56,7 @@ final class RunRecorder
             'started_at' => now(),
         ]);
 
-        self::$open[self::key($job)] = ['id' => $run->getKey(), 'start' => microtime(true)];
+        self::$open[self::key($job)] = ['id' => $run->getKey(), 'start' => hrtime(true)];
     }
 
     private static function finish(Job $job, string $status, ?Throwable $exception = null): void
@@ -70,7 +72,7 @@ final class RunRecorder
         JobRun::query()->whereKey($open['id'])->update([
             'status' => $status,
             'finished_at' => now(),
-            'duration_ms' => (int) round((microtime(true) - $open['start']) * 1000),
+            'duration_ms' => intdiv(hrtime(true) - $open['start'], 1_000_000),
             'exception' => $exception ? Str::limit(get_class($exception).': '.$exception->getMessage(), 2000) : null,
         ]);
     }
